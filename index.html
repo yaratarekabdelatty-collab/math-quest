@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FAFAF6">
+<title>Math Quest · Grade 3</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    background: #FAFAF6; color: #26313F;
+    -webkit-user-select: none; user-select: none; line-height: 1.4;
+  }
+  #app { max-width: 720px; margin: 0 auto; padding: 16px; min-height: 100vh; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  h1 { margin: 0; font-size: 32px; font-weight: 800; color: #2C5B42; }
+  .title-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+  .grade { color: #E9A23B; font-weight: 800; font-size: 15px; }
+  .subtitle { color: #78849A; font-size: 15px; }
+  .label {
+    color: #78849A; font-weight: 700; font-size: 12px;
+    letter-spacing: 0.06em; text-transform: uppercase; margin: 20px 0 8px;
+  }
+  input[type="text"] {
+    width: 100%; padding: 14px 16px; font-size: 17px;
+    border: 2px solid #DFE5EC; border-radius: 12px;
+    background: #fff; color: #26313F; font-family: inherit;
+    outline: none; transition: border-color 0.15s;
+  }
+  input[type="text"]:focus { border-color: #3E7B5B; }
+  select {
+    width: 100%; padding: 14px 16px; font-size: 17px;
+    border: 2px solid #DFE5EC; border-radius: 12px;
+    background: #fff; color: #26313F; font-family: inherit;
+    outline: none; appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%2378849A' stroke-width='2' fill='none'/></svg>");
+    background-repeat: no-repeat; background-position: right 16px center;
+    background-color: #fff;
+  }
+  select:focus { border-color: #3E7B5B; }
+  .btn {
+    display: inline-block; padding: 14px 20px;
+    border: 1px solid #DFE5EC; border-radius: 12px;
+    font-family: inherit; font-size: 16px; font-weight: 700;
+    background: #fff; color: #26313F; cursor: pointer;
+    transition: transform 0.08s, background 0.15s, border-color 0.15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { background: #3E7B5B; color: #fff; border-color: #3E7B5B; }
+  .btn.block { display: block; width: 100%; }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+  .btn.small { padding: 8px 12px; font-size: 13px; }
+  .topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .topic-btn { padding: 14px 10px; font-size: 14px; text-align: center; }
+  .topic-btn.active { background: #3E7B5B; color: #fff; border-color: #3E7B5B; }
+  .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .topbar .topic-name { font-weight: 700; color: #2C5B42; flex: 1; }
+  .topbar .score { color: #78849A; font-weight: 700; font-size: 14px; }
+  .timer-track { height: 10px; background: #DFE5EC; border-radius: 6px; overflow: hidden; }
+  .timer-fill { height: 100%; width: 100%; background: #2E9E62; transition: width 0.1s linear, background 0.3s; }
+  .timer-label { text-align: right; color: #78849A; font-weight: 700; font-size: 13px; margin-top: 4px; }
+  .question-box {
+    background: #fff; border: 1px solid #DFE5EC; border-radius: 16px;
+    padding: 20px 14px; text-align: center; margin: 12px 0;
+  }
+  .question-text { font-size: 28px; font-weight: 800; line-height: 1.3; margin: 6px 0; word-break: break-word; }
+  .question-chart { margin: 8px 0; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .answer-btn {
+    padding: 22px 10px; font-size: 22px; font-weight: 800;
+    background: #fff; border: 2px solid #DFE5EC; border-radius: 14px;
+    color: #26313F; font-family: inherit; cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+  }
+  .answer-btn:active { transform: scale(0.98); }
+  .answer-btn.correct { background: #E7F6EE; border-color: #2E9E62; color: #2E9E62; }
+  .answer-btn.wrong { background: #FDEDEB; border-color: #D64545; color: #D64545; }
+  .feedback { text-align: center; font-weight: 700; font-size: 16px; min-height: 26px; margin-top: 10px; }
+  .feedback.good { color: #2E9E62; }
+  .feedback.bad { color: #D64545; }
+  .data-table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+  .data-table th, .data-table td { border: 1px solid #DFE5EC; padding: 8px; text-align: center; font-size: 15px; }
+  .data-table th { background: #EFF4F9; font-weight: 700; }
+  .puzzle-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+  .puzzle-tile {
+    aspect-ratio: 1; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800;
+    background: #E7EBF1; color: #AEB8C6;
+  }
+  .puzzle-tile.unlocked { background: #3E7B5B; color: #fff; }
+  .stats { color: #78849A; font-size: 14px; }
+  .stat-line { display: flex; justify-content: space-between; padding: 2px 0; }
+  .stat-line.good { color: #2E9E62; font-weight: 700; }
+  .hint { color: #78849A; font-size: 12px; margin-top: 12px; text-align: center; }
+  .err { color: #D64545; font-weight: 700; font-size: 14px; min-height: 20px; margin-top: 8px; text-align: center; }
+  .result-big { font-size: 22px; font-weight: 800; margin: 4px 0; }
+  .result-msg { font-weight: 700; font-size: 15px; color: #78849A; min-height: 22px; margin: 6px 0; }
+  .result-msg.good { color: #2E9E62; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= LOGIN ================= -->
+  <section id="screen-login" class="screen active">
+    <div class="title-row">
+      <h1>Math Quest</h1>
+      <span class="grade">Grade 3</span>
+    </div>
+    <p class="subtitle" id="login-school"></p>
+
+    <div class="label">Student name</div>
+    <input id="login-name" type="text" maxlength="30" autocomplete="off"
+           placeholder="First name only, e.g. Sarah">
+
+    <div class="label">Class</div>
+    <select id="login-class"></select>
+
+    <div class="err" id="login-error"></div>
+
+    <button class="btn primary block" id="login-start"
+            style="margin-top:16px;font-size:18px;padding:16px;">
+      ▶  Start
+    </button>
+
+    <p class="hint" id="login-privacy"></p>
+  </section>
+
+  <!-- ================= MENU ================= -->
+  <section id="screen-menu" class="screen">
+    <div class="title-row">
+      <h1>Math Quest</h1>
+      <span class="grade">Grade 3</span>
+    </div>
+    <div class="stats" style="margin-top:6px;">
+      👤 <b id="menu-name"></b> · <span id="menu-class"></span>
+      <button class="btn small" id="menu-change" style="float:right;margin-top:-6px;">Change student</button>
+    </div>
+
+    <div class="label">Topic</div>
+    <div class="topic-grid" id="topic-grid"></div>
+
+    <div class="stats" id="menu-subtitle" style="margin-top:10px;text-align:center;"></div>
+
+    <button class="btn primary block" id="menu-start" style="margin-top:12px;font-size:18px;padding:16px;">
+      ▶  Start Game
+    </button>
+
+    <div class="label">Your puzzle · <span id="menu-wins" style="text-transform:none;letter-spacing:0;"></span></div>
+    <div class="puzzle-grid" id="menu-puzzle-grid"></div>
+
+    <div class="label">Top score</div>
+    <div class="stats" id="menu-best">—</div>
+
+    <div class="label">Last 10 games</div>
+    <div class="stats" id="menu-history">No games played yet.</div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="screen-game" class="screen">
+    <div class="topbar">
+      <button class="btn small" id="game-back">←</button>
+      <div class="topic-name" id="game-topic"></div>
+      <div class="score" id="game-score"></div>
+    </div>
+
+    <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+    <div class="timer-label" id="game-timer-label">30s</div>
+
+    <div class="question-box">
+      <div class="question-text" id="question-text"></div>
+      <div class="question-chart" id="question-chart" style="display:none;"></div>
+    </div>
+
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="screen-result" class="screen">
+    <h1 style="text-align:center;">Game Over</h1>
+    <div class="result-big" id="result-score" style="text-align:center;"></div>
+    <div class="result-msg" id="result-msg" style="text-align:center;"></div>
+    <div class="puzzle-grid" id="result-puzzle-grid"></div>
+    <div class="stats" id="result-wins" style="text-align:center;margin-top:12px;"></div>
+    <button class="btn primary block" id="result-again" style="margin-top:16px;font-size:18px;padding:16px;">
+      ▶  Play again
+    </button>
+    <button class="btn block" id="result-menu" style="margin-top:10px;">Menu</button>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     CONFIG — edit these two lines
+     ============================================================ */
+  const CONFIG = {
+    SHEETS_URL:  '',              // ←── EDIT: paste your Apps Script /exec URL
+    SCHOOL_NAME: 'Your School',   // ←── EDIT: your real school name
+    CLASSES:     ['3A','3B','3C','3D']  // ←── EDIT: your real class list
+  };
+
+  /* ============================================================ */
+  const TOTAL_Q_TOPIC = 10;
+  const TOTAL_Q_ALL   = 20;
+  const PUZZLE_PARTS  = 10;
+  const PASS_RATIO    = 0.75;
+  const TIMER_SECONDS = 30;
+  const PUZZLE_TEXT   = 'MATHQUEST!';
+  const LABELS = ['Apples','Pears','Cats','Dogs','Books','Stars','Balls','Fish','Cars','Birds'];
+
+  const randInt = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+  const choice  = a => a[Math.floor(Math.random()*a.length)];
+  const range   = (a,b) => { const o=[]; for(let i=a;i<b;i++)o.push(i); return o; };
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function sample(a,n){ const c=a.slice(), o=[]; for(let i=0;i<n&&c.length;i++) o.push(c.splice(Math.floor(Math.random()*c.length),1)[0]); return o; }
+  const fact = (p,a,d,ch) => ({ prompt:p, answer:String(a), draw:d||null, choices:ch||null });
+  const normalize = s => String(s).trim().toLowerCase().replace(/\u2212/g,'-').replace(/,/g,'').replace(/\s+/g,'');
+  const factKey = f => normalize(f.prompt)+'|'+JSON.stringify(f.draw||null);
+
+  /* ---------- Question generators ---------- */
+  function qMult(){
+    const k=choice(['comm','comm','plus1','minus1','dist','dist']);
+    const a=randInt(2,9), b=randInt(2,9);
+    if(k==='comm')   return fact(`${a} × ${b} = ${b} × ___`, a);
+    if(k==='plus1')  return fact(`${a} × ${b} = ${a} × ${b-1} + ___`, a);
+    if(k==='minus1') return fact(`${a} × ${b} = ${a} × ${b+1} − ___`, a);
+    const s=randInt(1,b-1);
+    return fact(`${a} × ${b} = ${a} × ${s} + ${a} × ___`, b-s);
+  }
+  function qDiv(){
+    const b=randInt(2,9), q=randInt(2,10), a=b*q, k=choice(['direct','direct','divisor','dividend']);
+    if(k==='direct')  return fact(`${a} ÷ ${b} = ___`, q);
+    if(k==='divisor') return fact(`${a} ÷ ___ = ${q}`, b);
+    return fact(`___ ÷ ${b} = ${q}`, a);
+  }
+  function qRem(){
+    const b=randInt(2,9), q=randInt(2,9), r=randInt(1,b-1), a=b*q+r;
+    const k=choice(['full','quotient','remainder','full']);
+    if(k==='full')      return fact(`${a} ÷ ${b} = ___`, `${q} R ${r}`);
+    if(k==='quotient')  return fact(`${a} ÷ ${b} = ___ R ${r}`, q);
+    return fact(`${a} ÷ ${b} = ${q} R ___`, r);
+  }
+  function qAddSub(){
+    const k=choice(['add3','sub3','add4','sub4']);
+    if(k==='add3'){ const a=randInt(100,899), b=randInt(100,899); return fact(`${a} + ${b} = ___`, a+b); }
+    if(k==='sub3'){ const a=randInt(400,999), b=randInt(100,a-1); return fact(`${a} − ${b} = ___`, a-b); }
+    if(k==='add4'){ const a=randInt(1000,8999), b=randInt(1000,8999); return fact(`${a} + ${b} = ___`, a+b); }
+    const a=randInt(3000,9999), b=randInt(1000,a-1); return fact(`${a} − ${b} = ___`, a-b);
+  }
+  function qTally(){
+    const n=choice([2,2,3]), items=sample(LABELS,n);
+    const pool=shuffle(range(3,15)).slice(0,n), rows=items.map((it,i)=>[it,pool[i]]);
+    const k=choice(['read','read','more','total']);
+    if(k==='read'){ const i=randInt(0,n-1); return fact(`How many ${items[i]}?`, pool[i], {type:'tally',rows}); }
+    if(k==='more'){ let i=randInt(0,n-1), j=randInt(0,n-1); while(j===i) j=randInt(0,n-1);
+      if(pool[i]<pool[j]){const t=i;i=j;j=t;}
+      return fact(`How many more ${items[i]} than ${items[j]}?`, pool[i]-pool[j], {type:'tally',rows}); }
+    return fact('How many in all?', pool.reduce((s,x)=>s+x,0), {type:'tally',rows});
+  }
+  function qBar(){
+    const n=choice([3,4]), items=sample(LABELS,n);
+    const pool=shuffle(range(2,10)).slice(0,n), rows=items.map((it,i)=>[it,pool[i]]);
+    const k=choice(['read','read','most','least','total']);
+    if(k==='read'){ const i=randInt(0,n-1); return fact(`How many ${items[i]}?`, pool[i], {type:'bars',rows}); }
+    if(k==='most'){ const i=pool.indexOf(Math.max(...pool)); return fact('Which has the most?', items[i], {type:'bars',rows}, items.slice()); }
+    if(k==='least'){ const i=pool.indexOf(Math.min(...pool)); return fact('Which has the least?', items[i], {type:'bars',rows}, items.slice()); }
+    return fact('How many in all?', pool.reduce((s,x)=>s+x,0), {type:'bars',rows});
+  }
+  function qTable(){
+    const n=choice([3,4]), days=sample(['Mon','Tue','Wed','Thu','Fri'],n);
+    const pool=shuffle(range(2,12)).slice(0,n);
+    const measure=choice(['Books','Points','Goals','Stickers']);
+    const rows=days.map((d,i)=>[d,pool[i]]);
+    const draw={type:'table',headers:['Day',measure],rows};
+    const k=choice(['read','read','most','least','total']);
+    if(k==='read'){ const i=randInt(0,n-1); return fact(`How many ${measure.toLowerCase()} on ${days[i]}?`, pool[i], draw); }
+    if(k==='most'){ const i=pool.indexOf(Math.max(...pool)); return fact(`Most ${measure.toLowerCase()} on which day?`, days[i], draw, days.slice()); }
+    if(k==='least'){ const i=pool.indexOf(Math.min(...pool)); return fact(`Least ${measure.toLowerCase()} on which day?`, days[i], draw, days.slice()); }
+    return fact(`How many ${measure.toLowerCase()} in all?`, pool.reduce((s,x)=>s+x,0), draw);
+  }
+
+  const TOPIC_GENS = {
+    'Multiplication':       [qMult],
+    'Division':             [qDiv],
+    'Division + Remainder': [qRem],
+    'Add & Subtract':       [qAddSub],
+    'Organizing Data':      [qTally, qBar, qTable]
+  };
+  const TOPICS = ['All Topics'].concat(Object.keys(TOPIC_GENS));
+
+  /* ---------- Unique questions ---------- */
+  function uniqueFrom(gen,seen){ let f=gen(),key=factKey(f),t=0;
+    while(seen.has(key)&&t<100){ f=gen(); key=factKey(f); t++; } seen.add(key); return f; }
+  function makeUniqueFacts(topic,n){
+    const seen=new Set(), out=[];
+    if(topic==='All Topics'){
+      const order=Object.keys(TOPIC_GENS), sub={}; order.forEach(t=>sub[t]=0); let gi=0;
+      while(out.length<n){ const t=order[gi%order.length]; gi++;
+        const gens=TOPIC_GENS[t], i=sub[t]++; out.push(uniqueFrom(gens[i%gens.length],seen)); }
+    } else {
+      const gens=TOPIC_GENS[topic]; let i=0;
+      while(out.length<n) out.push(uniqueFrom(gens[i++%gens.length],seen));
+    }
+    return out;
+  }
+
+  /* ---------- Answer choices ---------- */
+  function numericDistractors(ans){
+    if(ans.includes(' R ')){ const p=ans.split(' R '), q=parseInt(p[0],10), r=parseInt(p[1],10), out=[];
+      [[-1,0],[1,0],[0,1],[0,-1],[1,1],[-1,-1]].forEach(([dq,dr])=>{ if(q+dq>0&&r+dr>=0) out.push(`${q+dq} R ${r+dr}`); });
+      return out; }
+    const s=ans.replace(/,/g,'');
+    if(/^\d+$/.test(s)){ const v=parseInt(s,10), out=[];
+      [1,-1,10,-10,2,-2,9,-9,100,-100].forEach(d=>{ if(v+d>0) out.push(String(v+d)); });
+      return out; }
+    return [];
+  }
+  function makeChoices(f){
+    const ans=String(f.answer);
+    const base=f.choices&&f.choices.length?f.choices.map(String):numericDistractors(ans);
+    const seen=new Set([normalize(ans)]), uniq=[];
+    base.forEach(c=>{ const k=normalize(c); if(!seen.has(k)){ seen.add(k); uniq.push(c); } });
+    shuffle(uniq);
+    const isNum=/^\d+$/.test(ans.replace(/,/g,''))||ans.includes(' R ');
+    if(!isNum){
+      const opts=uniq.slice(0,3);
+      const extras=LABELS.filter(x=>!seen.has(normalize(x))&&!opts.includes(x));
+      while(opts.length<3&&extras.length) opts.push(extras.splice(randInt(0,extras.length-1),1)[0]);
+      opts.push(ans); shuffle(opts); return opts;
+    }
+    const opts=uniq.slice(0,3); let g=0;
+    while(opts.length<3&&g<200){ g++;
+      let cand;
+      if(/^\d+$/.test(ans.replace(/,/g,''))){ const v=parseInt(ans.replace(/,/g,''),10);
+        cand=String(Math.max(1,v+choice([-13,-6,-4,4,6,13]))); }
+      else cand=String(randInt(2,99));
+      if(!seen.has(normalize(cand))){ seen.add(normalize(cand)); opts.push(cand); }
+    }
+    opts.push(ans); shuffle(opts); return opts;
+  }
+
+  /* ---------- Charts ---------- */
+  function tallySVG(rows){
+    const rh=56, w=480, h=rows.length*rh+16, lw=110, gw=64, parts=[];
+    rows.forEach((r,i)=>{
+      const lab=r[0], cnt=r[1], y=i*rh+36;
+      parts.push(`<text x="4" y="${y}" font-size="18" font-weight="700" fill="#26313F" font-family="Segoe UI,sans-serif">${lab}</text>`);
+      let x=lw, rem=cnt;
+      while(rem>=5){
+        for(let k=0;k<4;k++) parts.push(`<line x1="${x+k*10}" y1="${y-16}" x2="${x+k*10}" y2="${y+8}" stroke="#2C5B42" stroke-width="3" stroke-linecap="round"/>`);
+        parts.push(`<line x1="${x-6}" y1="${y+6}" x2="${x+36}" y2="${y-14}" stroke="#E4572E" stroke-width="3" stroke-linecap="round"/>`);
+        x+=gw; rem-=5;
+      }
+      for(let k=0;k<rem;k++) parts.push(`<line x1="${x+k*10}" y1="${y-16}" x2="${x+k*10}" y2="${y+8}" stroke="#2C5B42" stroke-width="3" stroke-linecap="round"/>`);
+    });
+    return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px">${parts.join('')}</svg>`;
+  }
+  function barsSVG(rows){
+    const w=480,h=220,pL=40,pB=40,pT=24, base=h-pB;
+    const maxV=Math.max.apply(null,rows.map(r=>r[1]).concat([1]));
+    const step=(w-pL-20)/rows.length, bw=Math.min(step*0.55,60), parts=[];
+    parts.push(`<line x1="${pL}" y1="${pT}" x2="${pL}" y2="${base}" stroke="#78849A" stroke-width="1.5"/>`);
+    parts.push(`<line x1="${pL}" y1="${base}" x2="${w-10}" y2="${base}" stroke="#78849A" stroke-width="1.5"/>`);
+    rows.forEach((r,i)=>{
+      const lab=r[0], v=r[1], cx=pL+step*(i+0.5), bh=(v/maxV)*(base-pT);
+      parts.push(`<rect x="${cx-bw/2}" y="${base-bh}" width="${bw}" height="${bh}" fill="#4A86D8" rx="4"/>`);
+      parts.push(`<text x="${cx}" y="${base-bh-8}" text-anchor="middle" font-size="16" font-weight="700" fill="#26313F" font-family="Segoe UI,sans-serif">${v}</text>`);
+      parts.push(`<text x="${cx}" y="${base+22}" text-anchor="middle" font-size="14" fill="#26313F" font-family="Segoe UI,sans-serif">${lab}</text>`);
+    });
+    return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px">${parts.join('')}</svg>`;
+  }
+  function tableHTML(d){
+    let h='<table class="data-table"><thead><tr>';
+    d.headers.forEach(x=>h+=`<th>${x}</th>`);
+    h+='</tr></thead><tbody>';
+    d.rows.forEach(r=>{ h+='<tr>'; r.forEach(x=>h+=`<td>${x}</td>`); h+='</tr>'; });
+    return h+'</tbody></table>';
+  }
+  function renderChart(d){
+    if(!d) return '';
+    if(d.type==='tally') return tallySVG(d.rows);
+    if(d.type==='bars')  return barsSVG(d.rows);
+    if(d.type==='table') return tableHTML(d);
+    return '';
+  }
+
+  /* ---------- Storage ---------- */
+  const $ = id => document.getElementById(id);
+  function loadJSON(k,def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?def:v; }catch(_){return def;} }
+  function saveJSON(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} }
+  function studentKey(st){ return 'mq_data_'+encodeURIComponent(st.name)+'__'+encodeURIComponent(st.className); }
+  function freshStudentData(){ return { wins:0, puzzle:0, history:[], best:{score:0,total:1,label:''} }; }
+
+  /* ---------- Score to Sheet ---------- */
+  function sendScore(p){
+    if(!CONFIG.SHEETS_URL) return;
+    try{
+      const body=new URLSearchParams({
+        school: CONFIG.SCHOOL_NAME,
+        name: p.name,
+        className: p.className,
+        topic: p.topic,
+        score: p.score,
+        total: p.total
+      }).toString();
+      fetch(CONFIG.SHEETS_URL,{
+        method:'POST', mode:'no-cors',
+        headers:{'Content-Type':'application/x-www-form-urlencoded;charset=utf-8'},
+        body:body
+      }).catch(err=>console.warn('Score send failed:',err));
+    }catch(e){ console.warn(e); }
+  }
+
+  /* ---------- State ---------- */
+  const S = { student:null, data:null };
+  const G = { topic:null, questions:[], idx:0, score:0, locked:true, timerId:null, tLeft:0 };
+  let selectedTopic = 'All Topics';
+
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    $(id).classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  /* ---------- Login ---------- */
+  function bootLogin(){
+    $('login-school').textContent = `${CONFIG.SCHOOL_NAME} · Grade 3 Math Practice`;
+    $('login-privacy').textContent =
+      'For ' + CONFIG.SCHOOL_NAME + ' students only. Your name, class, and game scores are saved so your teacher can see your progress. Nothing else is collected.';
+
+    const sel = $('login-class');
+    sel.innerHTML = '';
+    CONFIG.CLASSES.forEach(c=>{
+      const o=document.createElement('option');
+      o.value=c; o.textContent=c; sel.appendChild(o);
+    });
+
+    const saved = loadJSON('mq_student', null);
+    if(saved && saved.name){
+      $('login-name').value = saved.name;
+      if(CONFIG.CLASSES.indexOf(saved.className)>=0) sel.value = saved.className;
+    }
+
+    $('login-start').addEventListener('click', doLogin);
+    $('login-name').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+  }
+
+  function doLogin(){
+    const name = $('login-name').value.trim();
+    const cls  = $('login-class').value;
+    const err  = $('login-error');
+
+    if(!name){ err.textContent='Please type your first name.'; return; }
+    if(name.split(/\s+/).length > 2){ err.textContent='Please use your first name (and last initial if needed).'; return; }
+    err.textContent = '';
+
+    S.student = { name, className: cls };
+    saveJSON('mq_student', S.student);
+    S.data = loadJSON(studentKey(S.student), null) || freshStudentData();
+
+    buildMenu();
+    showScreen('screen-menu');
+  }
+
+  /* ---------- Menu ---------- */
+  function buildMenu(){
+    $('menu-name').textContent  = S.student.name;
+    $('menu-class').textContent = S.student.className;
+
+    const grid = $('topic-grid');
+    grid.innerHTML = '';
+    TOPICS.forEach(t=>{
+      const b = document.createElement('button');
+      b.className = 'btn topic-btn' + (t===selectedTopic ? ' active' : '');
+      b.textContent = t;
+      b.addEventListener('click', ()=>{
+        selectedTopic = t;
+        grid.querySelectorAll('.topic-btn').forEach(x=>x.classList.remove('active'));
+        b.classList.add('active');
+        updateMenuSubtitle();
+      });
+      grid.appendChild(b);
+    });
+
+    $('menu-change').onclick = ()=> showScreen('screen-login');
+    $('menu-start').onclick  = startGame;
+
+    refreshMenuData();
+    updateMenuSubtitle();
+  }
+
+  function updateMenuSubtitle(){
+    const n = selectedTopic==='All Topics' ? TOTAL_Q_ALL : TOTAL_Q_TOPIC;
+    $('menu-subtitle').textContent = `${n} questions  ·  1 point each  ·  ${TIMER_SECONDS}s per question`;
+  }
+
+  function refreshMenuData(){
+    $('menu-wins').textContent = `🏆 Wins: ${S.data.wins}`;
+    renderPuzzleInto('menu-puzzle-grid');
+
+    const b = S.data.best || {score:0,total:1,label:''};
+    const bpct = Math.round(100*b.score/Math.max(1,b.total));
+    $('menu-best').innerHTML = `<b style="color:#2C5B42">${b.score}/${b.total} (${bpct}%)</b>` +
+      (b.label ? `<br><span style="font-size:12px">${b.label}</span>` : '');
+
+    const hist = S.data.history || [];
+    if(!hist.length){ $('menu-history').textContent='No games played yet.'; }
+    else {
+      $('menu-history').innerHTML = hist.map(h=>{
+        const pct = Math.round(100*h.score/Math.max(1,h.total));
+        const pass = h.score >= Math.ceil(h.total*PASS_RATIO);
+        return `<div class="stat-line ${pass?'good':''}"><span>${h.date}</span><span>${h.score}/${h.total} (${pct}%) · ${h.topic}</span></div>`;
+      }).join('');
+    }
+  }
+
+  function renderPuzzleInto(id){
+    const el = $(id); if(!el) return;
+    el.innerHTML = '';
+    for(let i=0;i<PUZZLE_PARTS;i++){
+      const t = document.createElement('div');
+      const unlocked = i < S.data.puzzle;
+      t.className = 'puzzle-tile' + (unlocked?' unlocked':'');
+      t.textContent = unlocked ? PUZZLE_TEXT[i] : '?';
+      el.appendChild(t);
+    }
+  }
+
+  /* ---------- Game ---------- */
+  function startGame(){
+    G.topic = selectedTopic;
+    G.questions = makeUniqueFacts(G.topic, G.topic==='All Topics'?TOTAL_Q_ALL:TOTAL_Q_TOPIC);
+    G.idx = 0; G.score = 0; G.locked = true;
+    stopTimer();
+
+    $('game-topic').textContent = G.topic;
+    $('game-back').onclick = ()=>{ stopTimer(); refreshMenuData(); showScreen('screen-menu'); };
+
+    showScreen('screen-game');
+    renderQuestion();
+  }
+
+  function renderQuestion(){
+    const q = G.questions[G.idx];
+    G.locked = false;
+    $('feedback').textContent = '';
+    $('feedback').className = 'feedback';
+    $('question-text').textContent = q.prompt;
+
+    const chart = $('question-chart');
+    if(q.draw){ chart.innerHTML = renderChart(q.draw); chart.style.display='block'; }
+    else      { chart.innerHTML = ''; chart.style.display='none'; }
+
+    const wrap = $('answers');
+    wrap.innerHTML = '';
+    makeChoices(q).forEach(o=>{
+      const b = document.createElement('button');
+      b.className = 'answer-btn';
+      b.textContent = o;
+      b.dataset.value = o;
+      b.addEventListener('click', ()=> onAnswer(b,o));
+      wrap.appendChild(b);
+    });
+
+    updateScore();
+    startTimer();
+  }
+
+  function updateScore(){ $('game-score').textContent = `✔ ${G.score}  ·  ${G.idx+1}/${G.questions.length}`; }
+
+  function onAnswer(btn, value){
+    if(G.locked) return;
+    G.locked = true; stopTimer();
+    const cur = G.questions[G.idx];
+    const ok = normalize(value) === normalize(cur.answer);
+
+    document.querySelectorAll('.answer-btn').forEach(b=>{
+      if(normalize(b.dataset.value)===normalize(cur.answer)) b.classList.add('correct');
+      else if(b===btn) b.classList.add('wrong');
+      b.disabled = true;
+    });
+
+    const fb = $('feedback');
+    if(ok){ G.score++; fb.textContent = `✔  Correct!      Answer: ${cur.answer}`; fb.className='feedback good'; }
+    else  { fb.textContent = `✘  The answer is: ${cur.answer}`; fb.className='feedback bad'; }
+    updateScore();
+    setTimeout(nextQuestion, 1500);
+  }
+
+  function onTimeout(){
+    if(G.locked) return;
+    G.locked = true;
+    const cur = G.questions[G.idx];
+    document.querySelectorAll('.answer-btn').forEach(b=>{
+      if(normalize(b.dataset.value)===normalize(cur.answer)) b.classList.add('correct');
+      b.disabled = true;
+    });
+    const fb = $('feedback');
+    fb.textContent = `⏰  Time's up!      Answer: ${cur.answer}`;
+    fb.className = 'feedback bad';
+    setTimeout(nextQuestion, 1500);
+  }
+
+  function nextQuestion(){
+    G.idx++;
+    if(G.idx >= G.questions.length){ endGame(); return; }
+    renderQuestion();
+  }
+
+  function startTimer(){
+    stopTimer();
+    G.tLeft = TIMER_SECONDS;
+    const fill = $('timer-fill'), lbl = $('game-timer-label');
+    fill.style.width = '100%'; fill.style.background = '#2E9E62';
+    lbl.textContent = TIMER_SECONDS + 's';
+    G.timerId = setInterval(()=>{
+      G.tLeft -= 0.1;
+      const frac = Math.max(0, G.tLeft/TIMER_SECONDS);
+      fill.style.width = (frac*100)+'%';
+      fill.style.background = frac>0.5 ? '#2E9E62' : (frac>0.25 ? '#E9A23B' : '#D64545');
+      lbl.textContent = Math.max(0,Math.ceil(G.tLeft))+'s';
+      if(G.tLeft<=0){ stopTimer(); onTimeout(); }
+    }, 100);
+  }
+  function stopTimer(){ if(G.timerId){ clearInterval(G.timerId); G.timerId=null; } }
+
+  /* ---------- End ---------- */
+  function endGame(){
+    stopTimer();
+    const total = G.questions.length, score = G.score;
+    const won = score >= Math.ceil(total*PASS_RATIO);
+    const D = S.data;
+
+    D.history.unshift({
+      date: new Date().toLocaleString(undefined,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),
+      topic: G.topic, score, total
+    });
+    D.history = D.history.slice(0,10);
+
+    const bestFrac = D.best.score / Math.max(1, D.best.total);
+    if(score/total > bestFrac) D.best = { score, total, label: G.topic };
+
+    let newPiece = false;
+    if(won && D.puzzle < PUZZLE_PARTS){ D.puzzle++; newPiece = true; }
+    if(won) D.wins++;
+
+    saveJSON(studentKey(S.student), D);
+    sendScore({ name: S.student.name, className: S.student.className, topic: G.topic, score, total });
+
+    showResult(score, total, won, newPiece);
+  }
+
+  function showResult(score, total, won, newPiece){
+    const pct = Math.round(100*score/total);
+    $('result-score').textContent = `You scored ${score} out of ${total} (${pct}%)`;
+
+    const msg = $('result-msg');
+    if(newPiece){ msg.textContent = `🎉 New puzzle piece unlocked! (${S.data.puzzle}/${PUZZLE_PARTS})`; msg.className='result-msg good'; }
+    else if(won && S.data.puzzle>=PUZZLE_PARTS){ msg.textContent='🏆 You win — puzzle complete!'; msg.className='result-msg good'; }
+    else if(won){ msg.textContent='🏆 You win!'; msg.className='result-msg good'; }
+    else { msg.textContent=`Score ${Math.ceil(total*PASS_RATIO)} of ${total} to win a piece.`; msg.className='result-msg'; }
+
+    renderPuzzleInto('result-puzzle-grid');
+    $('result-wins').textContent = `🏆 Wins: ${S.data.wins}`;
+    $('result-again').onclick = startGame;
+    $('result-menu').onclick  = ()=>{ refreshMenuData(); showScreen('screen-menu'); };
+
+    showScreen('screen-result');
+  }
+
+  bootLogin();
+})();
+</script>
+</body>
+</html>
